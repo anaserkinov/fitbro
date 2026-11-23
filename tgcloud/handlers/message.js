@@ -10,6 +10,7 @@ import { tr } from '../lib/i18n/bot.js';
 import * as chat from '../lib/bot/chat.js';
 import { workoutMenu } from '../lib/bot/workout.js';
 import { onGroupMessage } from '../lib/bot/group-chat.js';
+import { isAdmin, sendStats } from '../lib/bot/admin-stats.js';
 
 export default async function (message) {
   if (message.chat.type === 'group' || message.chat.type === 'supergroup') return onGroupMessage(message);
@@ -21,6 +22,7 @@ export default async function (message) {
 
   try {
     if (text.startsWith('/start')) return await chat.start(user, chatId, text.slice(6).trim());
+    if (text === '/stats' && isAdmin(user.id)) return await sendStats(chatId);
     if (!user.onboardedAt) return await needsSetup(user, chatId);
     if (message.photo) return await chat.askPhotoPose(user, chatId, message.photo);
     const button = buttonOf(text);

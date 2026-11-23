@@ -10,6 +10,7 @@ import onCallback from '../tgcloud/handlers/callback_query.js';
 import { getWorkout } from '../tgcloud/lib/workouts.js';
 import { getUser } from '../tgcloud/lib/users.js';
 import { weekday, localDate } from '../tgcloud/lib/dates.js';
+import { ADMIN_USER_IDS } from '../tgcloud/lib/config.js';
 
 const UID = 444;
 const from = { id: UID, first_name: 'Chat', language_code: 'en' };
@@ -108,5 +109,10 @@ reset(); await endpointAs(ru, 'updateSettings', { language: 'uz' });
 assert.match(last().text, /o‘zbekcha/); assert.equal(last().reply_markup.keyboard[0][0].text, '🏋️ Mashg‘ulot'); ok('switching language sends a fresh keyboard');
 reset(); await sayAs(ru, '📊 Сегодня'); assert.match(last().text, /📊 <b>Bugun<\/b>/); ok('an old-language button still works, reply in the new language');
 await endpointAs(ru, 'deleteMyData', { confirm: 'DELETE' });
+
+reset(); await say('/stats'); assert.doesNotMatch(last().text, /FitBro stats/); ok('/stats: not an admin → ordinary hint');
+ADMIN_USER_IDS.push(UID);
+reset(); await say('/stats'); assert.match(last().text, /<b>📈 FitBro stats<\/b>/); assert.match(last().text, /Total: <b>\d+<\/b>/); assert.match(last().text, /Workouts done: \d+/); ok('/stats: admin gets the numbers');
+ADMIN_USER_IDS.pop();
 
 console.log(`\nAll ${n} chat checks passed`);
